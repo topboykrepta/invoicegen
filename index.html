@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar__inner">
+            <div>
+                <h1 class="title">Invoice Generator</h1>
+                <p class="subtitle">Enter details → preview → download Invoice and Receipt PDFs</p>
+                <div id="serverStatus" class="status" aria-live="polite">Checking server…</div>
+            </div>
+            <div class="topbar__actions">
+                <button id="btnSaveJson" class="btn btn--ghost" type="button">Save JSON</button>
+                <button id="btnLoadJson" class="btn btn--ghost" type="button">Load JSON</button>
+                <button id="btnSample" class="btn btn--ghost" type="button">Load sample</button>
+                <button id="btnClear" class="btn btn--ghost" type="button">Clear</button>
+            </div>
+        </div>
+    </header>
+
+    <input id="fileJson" type="file" accept="application/json" hidden>
+
+    <main class="container layout">
+        <section class="card">
+            <h2 class="card__title">Invoice details</h2>
+
+            <div class="grid2">
+                <div>
+                    <h3 class="sectionTitle">Your business (Seller)</h3>
+                    <div class="field">
+                        <label for="sellerName">Name</label>
+                        <input id="sellerName" type="text" placeholder="Acme Studio LLC" autocomplete="organization">
+                    </div>
+                    <div class="field">
+                        <label for="sellerEmail">Email</label>
+                        <input id="sellerEmail" type="email" placeholder="billing@acme.com" autocomplete="email">
+                    </div>
+                    <div class="field">
+                        <label for="sellerPhone">Phone</label>
+                        <input id="sellerPhone" type="text" placeholder="+1 (555) 010-0200" autocomplete="tel">
+                    </div>
+                    <div class="field">
+                        <label for="sellerAddress">Address</label>
+                        <textarea id="sellerAddress" rows="3" placeholder="Street, City, State, ZIP"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="sectionTitle">Client (Buyer)</h3>
+                    <div class="field">
+                        <label for="buyerName">Name</label>
+                        <input id="buyerName" type="text" placeholder="Client Company" autocomplete="organization">
+                    </div>
+                    <div class="field">
+                        <label for="buyerEmail">Email</label>
+                        <input id="buyerEmail" type="email" placeholder="ap@client.com">
+                    </div>
+                    <div class="field">
+                        <label for="buyerAddress">Address</label>
+                        <textarea id="buyerAddress" rows="3" placeholder="Street, City, State, ZIP"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid3">
+                <div class="field">
+                    <label for="invoiceNumber">Invoice #</label>
+                    <input id="invoiceNumber" type="text" placeholder="INV-1001">
+                </div>
+                <div class="field">
+                    <label for="invoiceDate">Invoice date</label>
+                    <input id="invoiceDate" type="date">
+                </div>
+                <div class="field">
+                    <label for="dueDate">Due date</label>
+                    <input id="dueDate" type="date">
+                </div>
+            </div>
+
+            <div class="items">
+                <div class="items__header">
+                    <h3 class="sectionTitle">Line items</h3>
+                    <button id="btnAddItem" class="btn" type="button">Add item</button>
+                </div>
+
+                <div class="tableWrap" role="region" aria-label="Line items">
+                    <table class="table" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="num">Qty</th>
+                                <th class="num">Unit price</th>
+                                <th class="num">Line total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid2">
+                <div>
+                    <h3 class="sectionTitle">Notes</h3>
+                    <div class="field">
+                        <label for="notes">Additional notes</label>
+                        <textarea id="notes" rows="4" placeholder="Thank you for your business."></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="sectionTitle">Totals</h3>
+                    <div class="grid2 tight">
+                        <div class="field">
+                            <label for="taxRate">Tax rate (%)</label>
+                            <input id="taxRate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+                        </div>
+                        <div class="field">
+                            <label for="discount">Discount</label>
+                            <input id="discount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="shipping">Shipping / Fees</label>
+                        <input id="shipping" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+                    </div>
+
+                    <div class="summary" aria-label="Invoice totals summary">
+                        <div class="summary__row"><span>Subtotal</span><strong id="sumSubtotal">0.00</strong></div>
+                        <div class="summary__row"><span>Tax</span><strong id="sumTax">0.00</strong></div>
+                        <div class="summary__row"><span>Total</span><strong id="sumTotal">0.00</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="grid3">
+                <div class="field">
+                    <label for="receiptNumber">Receipt #</label>
+                    <input id="receiptNumber" type="text" placeholder="RCP-9001">
+                </div>
+                <div class="field">
+                    <label for="paidDate">Paid date</label>
+                    <input id="paidDate" type="date">
+                </div>
+                <div class="field">
+                    <label for="paymentMethod">Payment method</label>
+                    <input id="paymentMethod" type="text" placeholder="Card, Cash, Bank transfer">
+                </div>
+            </div>
+
+            <div class="grid2">
+                <div class="field">
+                    <label for="amountPaid">Amount paid</label>
+                    <input id="amountPaid" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+                </div>
+                <div class="summary" aria-label="Payment summary">
+                    <div class="summary__row"><span>Balance due</span><strong id="sumBalance">0.00</strong></div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btnDownloadInvoice" class="btn btn--primary" type="button">Download Invoice PDF</button>
+                <button id="btnDownloadReceipt" class="btn" type="button">Download Receipt PDF</button>
+            </div>
+
+            <p class="hint">Runs locally via Python. Start with: <code>python app.py</code> then open <code>http://127.0.0.1:5000</code>.</p>
+        </section>
+
+        <aside class="card preview" aria-label="Live preview">
+            <div class="preview__header">
+                <h2 class="card__title">Preview</h2>
+                <button id="btnPrint" class="btn btn--ghost" type="button">Print</button>
+            </div>
+            <div id="preview" class="preview__body"></div>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer__inner">
+            <span>Tip: add multiple items, then download PDFs.</span>
+        </div>
+    </footer>
+
+    <script src="/static/app.js" defer></script>
+</body>
+</html>
